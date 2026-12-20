@@ -34,6 +34,7 @@ def test_admin_limit():
     with pytest.raises(HTTPException) as error:
         state.execute(item, "submit", "employee", Action())
     assert error.value.status_code == 422 and item.status == "draft"
+    assert item.access_days == 31
     item.access_days = 30
     state.execute(item, "submit", "employee", Action())
     assert item.status == "manager_review"
