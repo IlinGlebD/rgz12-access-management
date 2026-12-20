@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+hide empty description
+skinparam shadowing false
+skinparam stateBackgroundColor #EDF5FA
+skinparam stateBorderColor #25546D
+skinparam ArrowColor #25546D
+state "Черновик\ndraft" as draft
+state "У руководителя\nmanager_review" as manager_review
+state "На доработке\nrevision" as revision
+state "Параллельная проверка\nparallel_review" as parallel_review
+state "Согласована\napproved" as approved
+state "Доступ выдан\ngranted" as granted
+state "Отклонена\nrejected" as rejected
+state "Срок истёк\nexpired" as expired
+state "Отменена\ncancelled" as cancelled
+[*] --> draft : create [валидные данные]
+draft --> draft : edit [Переданы все пять полей]
+draft --> manager_review : submit [Уровень не admin или срок ≤ 30 дней]
+draft --> cancelled : cancel [Всегда]
+manager_review --> revision : revise [Указан комментарий]
+revision --> draft : edit [Переданы все пять полей]
+revision --> cancelled : cancel [Всегда]
+manager_review --> rejected : reject [Всегда]
+manager_review --> parallel_review : approve [Всегда]
+manager_review --> expired : expire [Сигнал таймера 48 ч]
+parallel_review --> parallel_review : owner_review [Первый ответ роли. Второго решения нет]
+parallel_review --> approved : owner_review [Первый ответ роли. Оба за]
+parallel_review --> rejected : owner_review [Первый ответ роли. Оба ответили, есть отказ]
+parallel_review --> parallel_review : security_review [Первый ответ роли. Второго решения нет]
+parallel_review --> approved : security_review [Первый ответ роли. Оба за]
+parallel_review --> rejected : security_review [Первый ответ роли. Оба ответили, есть отказ]
+approved --> granted : grant [Всегда]
+granted --> [*]
+rejected --> [*]
+expired --> [*]
+cancelled --> [*]
+@enduml
